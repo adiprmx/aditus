@@ -1,6 +1,6 @@
-<h1 align="center">aditus</h1>
-
-<p align="center"><strong>A real bash terminal for your Muse's computer — right in your browser.</strong></p>
+<p align="center">
+  <img alt="aditus — Your Muse has a computer. This is the door." src="docs/assets/banner.svg" width="100%">
+</p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
@@ -9,8 +9,6 @@
   <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-7C3AED">
   <img alt="Made for the Muse VM" src="https://img.shields.io/badge/for-Muse%20VM-7C3AED">
 </p>
-
-> *Your Muse has a computer. Aditus is the door.*
 
 <p align="center">
   <img alt="A real aditus session: a command runs, the working directory sticks, an error shows its true exit code, and a stopped command reports exit 137" src="docs/assets/terminal.svg" width="720">
