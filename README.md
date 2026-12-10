@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
-  <img alt="Node >= 18" src="https://img.shields.io/badge/node-%3E%3D18-7C3AED">
+  <img alt="Node &gt;= 18" src="https://img.shields.io/badge/node-%3E%3D18-7C3AED">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-7C3AED">
   <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-7C3AED">
   <img alt="Made for the Muse VM" src="https://img.shields.io/badge/for-Muse%20VM-7C3AED">
