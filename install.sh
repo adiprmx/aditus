@@ -36,7 +36,8 @@ command -v bash >/dev/null 2>&1 || { echo "error: bash is required." >&2; exit 1
 mkdir -p "$INSTALL_DIR" "$BIN_DIR"
 if [ "$SRC_DIR" != "$INSTALL_DIR" ]; then
   cp -f "$SRC_DIR/server.js" "$SRC_DIR/package.json" "$INSTALL_DIR/"
-  cp -f "$SRC_DIR/README.md" "$SRC_DIR/SPEC.md" "$SRC_DIR/LICENSE" "$INSTALL_DIR/" 2>/dev/null || true
+  cp -f "$SRC_DIR/README.md" "$SRC_DIR/LICENSE" "$INSTALL_DIR/" 2>/dev/null || true
+  cp -f "$SRC_DIR/docs/SPEC.md" "$INSTALL_DIR/SPEC.md" 2>/dev/null || true
   rm -rf "$INSTALL_DIR/public"
   cp -rf "$SRC_DIR/public" "$INSTALL_DIR/public"
 fi

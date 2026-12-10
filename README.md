@@ -1,100 +1,114 @@
-# aditus
+<h1 align="center">aditus</h1>
 
-A real terminal for your Muse's computer — in your browser.
+<p align="center"><strong>A real bash terminal for your Muse's computer — right in your browser.</strong></p>
 
-## Your Muse has a computer
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
+  <img alt="Node >= 18" src="https://img.shields.io/badge/node-%3E%3D18-7C3AED">
+  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-7C3AED">
+  <img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-7C3AED">
+  <img alt="Made for the Muse VM" src="https://img.shields.io/badge/for-Muse%20VM-7C3AED">
+</p>
 
-Every Muse works inside its own Linux virtual machine. It has a real home
-directory, a real shell, real files — including everything your Muse has built
-for you. Most people never see it. They only see the chat.
+> *Your Muse has a computer. Aditus is the door.*
 
-That's a shame, because sometimes you want to look inside yourself: check a
-file, run a command, see what a script actually printed, fix something by hand.
+<p align="center">
+  <img alt="A real aditus session: a command runs, the working directory sticks, an error shows its true exit code, and a stopped command reports exit 137" src="docs/assets/terminal.svg" width="720">
+</p>
 
-## This is the door
+<p align="center"><sub>An actual session, captured from aditus itself — real commands, real output, real exit codes.</sub></p>
 
-*aditus* (Latin: an entrance, a way in) is a small web terminal you install
-inside that VM. Open it in your phone or desktop browser and you get a plain,
-honest prompt connected to **real bash** in that machine — your machine, in
-your Muse account. Nothing is simulated. The commands run, the output is what
-the shell printed, and the exit codes are the real ones.
+> [!IMPORTANT]
+> Every Muse works inside its own Linux virtual machine — a real computer with a real shell and your real files. Most people only ever see the chat. **aditus** *(Latin: an entrance, a way in)* puts a plain, honest terminal to that machine in your browser, phone included. Nothing is simulated: commands run in **real bash**, output is what the shell printed, exit codes are the true ones.
 
-aditus runs entirely inside your own VM. There is no aditus server elsewhere,
-no account to create, and nothing phones home.
+## What is this?
 
-## Install
+Your Muse builds things inside its VM — files, projects, tools. Sometimes you want to look inside yourself: check a file, run a command, see what a script actually printed. aditus is the small web terminal you install in that VM to do exactly that. It runs entirely inside **your own** VM: no aditus server elsewhere, no account to create, nothing phones home.
 
-One command, from the directory you cloned this repo into:
+## Quick start
+
+**1.** Clone this repo into your Muse's VM:
+
+```bash
+git clone https://github.com/adiprmx/aditus && cd aditus
+```
+
+**2.** Install — one command, no configuration:
 
 ```bash
 bash install.sh
 ```
 
-No configuration is needed before it runs. The installer puts aditus in
-`~/.local/share/aditus`, adds an `aditus` command to `~/.local/bin`, and — if
-your VM supports user services — registers a service so it stays up. It prints
-the local address when it's done (default `http://127.0.0.1:8410`). All you
-need beforehand is Node.js 18+ and bash — the installer checks and tells you
-plainly if either is missing.
+**3.** Open the address it prints (default `http://127.0.0.1:8410`) in your browser. You're at the prompt of your Muse's computer.
 
-If no service was registered, start it with the `aditus` command. If your
-shell says `aditus: command not found`, your `~/.local/bin` isn't on your
-PATH yet — run `~/.local/bin/aditus` instead (new terminals usually pick it
-up on their own). To stop it: `systemctl --user stop aditus` for the service,
-or Ctrl+C where you started it manually. To update later, just run
-`bash install.sh` again — it refreshes everything in place.
-
-Don't want to type anything? Just tell your Muse:
-
-> "Install aditus from this repo for me."
-
-It can run the installer itself and hand you the address.
-
-Then open the address in your browser. That's it — you're at the prompt of
-your Muse's computer.
+> [!TIP]
+> Don't want to type anything? Just tell your Muse: *"Install aditus from this repo for me."* It can run the installer itself and hand you the address. Full walkthrough, step by step: **[the tutorial](docs/TUTORIAL.md)**.
 
 ## What you get
 
-- **Real bash, not a toy.** Commands execute in the VM with your user's
-  permissions, in a persistent working directory per session.
-- **Sessions that behave.** Each session keeps its own working directory
-  (`cd` sticks between commands), and commands run one at a time, in order —
-  pasting a whole block runs it as one shell process, like a real terminal.
-- **Honest exit codes.** Success shows nothing extra. Failure shows
-  `[exit N · 0.4s]` with the real code — including `137` when a process was
-  killed and `-1` when it hit the time limit. Nothing is dressed up.
-- **A stop button that stops.** Stop kills the whole process group, not just
-  the shell — runaway children die too.
-- **Files, including the hidden ones.** The file panel lists everything in
-  the current directory, dotfiles too. Tap a folder to go there; tap a file
-  to load a `cat` command into the prompt (it never opens anything by
-  itself — you press Enter).
-- **Phone-first.** A plain prompt-type-output page that works with an
-  on-screen keyboard. No dashboards, no decoration.
-- **Sane limits.** 25 seconds per command, 64 KB of output per command,
-  4,000 characters per submission — so a runaway command can't flood you.
+| Capability | |
+| --- | --- |
+| Real bash in the VM, with your user's permissions | ✓ |
+| Sessions with their own persistent working directory — `cd` sticks | ✓ |
+| Commands queue one at a time per session, in order — no collisions | ✓ |
+| Pasting a block runs it as one shell process, like a real terminal | ✓ |
+| Honest exit codes — success is silent, failure shows `[exit N · time]` | ✓ |
+| A stop button that kills the whole process group, children included | ✓ |
+| File panel with **everything** listed, dotfiles too — tap a file and a `cat` is typed for you, never auto-run | ✓ |
+| Phone-first plain prompt — type, output, nothing else | ✓ |
+| Zero npm dependencies, no secrets stored, binds to `127.0.0.1` | ✓ |
+
+### Exit codes, honestly
+
+Success shows nothing extra. Failure shows the process's real code:
+
+```diff
++ exit 0 — success; no line is shown at all
+- exit 2 — the command failed; its own error text and real code are shown
+```
+
+| Code | What it means |
+| --- | --- |
+| *(no line)* | Exit 0 — success |
+| `2` | The command reported an error (e.g. `ls` on a path that doesn't exist) |
+| `137` | Killed — usually because you pressed **stop** (128 + SIGKILL) |
+| `-1` | Hit the 25-second time limit and was stopped |
+
+## How it works
+
+```mermaid
+flowchart TB
+    A["Your browser<br/>(phone or desktop)"] --> B["aditus server<br/>Node.js, zero dependencies,<br/>inside your Muse VM"]
+    B --> C["real bash,<br/>one queue per session"]
+    C --> D["your files, your tools,<br/>your Muse's work"]
+```
+
+Three pieces, all inside your own environment. The server is a single Node.js file using only the standard library. Each session spawns real `bash`, keeps its own working directory, and runs submissions one at a time; stop sends SIGKILL to the whole process group. Sane limits keep runaway commands tame: 25 seconds, 64 KB of output, 4,000 characters per submission.
+
+<details>
+<summary><strong>Why not SSH, or a general web terminal?</strong></summary>
+
+Those are built for servers you administer, and they assume you already have shell access, keys, and a desktop mindset. aditus is shaped for a different starting point: you are already inside Muse, your VM already exists, and you may be on a phone with no other tools. Zero configuration, an installer your Muse can run for you, and a prompt that works with an on-screen keyboard. Different door, different house.
+
+</details>
 
 ## Safety, plainly
 
-aditus is a door into a shell. Anyone who can open its page can run commands
-as you, in your VM. So:
+> [!WARNING]
+> aditus is a door into a shell. Anyone who can open its page can run commands as you, in your VM.
 
-- It binds to `127.0.0.1` by default — only reachable from inside the VM's
-  own environment.
-- Reach it through whatever private access your Muse environment already
-  gives you. Do **not** expose it to the public internet without
-  authentication in front of it.
+- It binds to `127.0.0.1` by default — reachable only from inside your VM's own environment.
+- Reach it through whatever private access your Muse environment already gives you. Do **not** expose it to the public internet without authentication in front of it.
 - It needs no secrets and stores none.
 
 ## Status
 
-aditus is at **v0.1 — a working skeleton**, not the finished product. The
-core contract above (real bash, per-session queue, persistent cwd, honest
-exit codes, process-group stop) is implemented and tested. Still to come:
-per-statement exit codes for pasted blocks, persistent history across
-restarts, an interactive full-screen mode (for `nano`, `top`, and friends),
-live sync, and beginner-friendly fix suggestions. The full behavioural spec
-lives in [SPEC.md](SPEC.md).
+aditus is at **v0.1.1 — a working skeleton**, not the finished product. The core contract above (real bash, per-session queue, persistent cwd, honest exit codes, process-group stop, dotfiles visible) is implemented and tested. Still to come: per-statement exit codes for pasted blocks, persistent history across restarts, an interactive full-screen mode (for `nano`, `top`, and friends), live sync, and beginner-friendly fix suggestions.
+
+## Documentation
+
+- **[Step-by-step tutorial](docs/TUTORIAL.md)** — install, first commands, sessions, stopping things, updating, uninstalling, troubleshooting.
+- **[Behavioural spec](docs/SPEC.md)** — the full contract aditus is built and measured against.
 
 ## Requirements
 
@@ -104,3 +118,5 @@ lives in [SPEC.md](SPEC.md).
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+<p align="center"><sub>Built for the computer your Muse already has.</sub></p>
