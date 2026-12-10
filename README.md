@@ -6,7 +6,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
   <img alt="Node >= 18" src="https://img.shields.io/badge/node-%3E%3D18-7C3AED">
   <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-7C3AED">
-  <img alt="Version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-7C3AED">
+  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-7C3AED">
   <img alt="Made for the Muse VM" src="https://img.shields.io/badge/for-Muse%20VM-7C3AED">
 </p>
 
@@ -25,7 +25,19 @@
 
 Your Muse builds things inside its VM — files, projects, tools. Sometimes you want to look inside yourself: check a file, run a command, see what a script actually printed. aditus is the small web terminal you install in that VM to do exactly that. It runs entirely inside **your own** VM: no aditus server elsewhere, no account to create, nothing phones home.
 
+It comes in two forms: a **Space** your Muse builds for you inside your Muse app — the one most people should use — and a small **local server** you run in the VM yourself.
+
 ## Quick start
+
+### The easy way — let your Muse build it (recommended)
+
+Tell your Muse:
+
+> "Install aditus for me and build it as a Space, following the blueprint in its repo: https://github.com/adiprmx/aditus"
+
+Your Muse reads [SPACE.md](SPACE.md), builds aditus as a **Space in your own Muse app**, proves it with real commands, and hands you a terminal you can open and touch — on your phone, no setup, no configuration. This is the way most people should use aditus.
+
+### The manual way — local server
 
 **1.** Clone this repo into your Muse's VM:
 
@@ -39,10 +51,10 @@ git clone https://github.com/adiprmx/aditus && cd aditus
 bash install.sh
 ```
 
-**3.** Open the address it prints (default `http://127.0.0.1:8410`) in your browser. You're at the prompt of your Muse's computer.
+**3.** Open the address it prints (default `http://127.0.0.1:8410`). You're at the prompt of your Muse's computer.
 
-> [!TIP]
-> Don't want to type anything? Just tell your Muse: *"Install aditus from this repo for me."* It can run the installer itself and hand you the address. Full walkthrough, step by step: **[the tutorial](docs/TUTORIAL.md)**.
+> [!NOTE]
+> The local server binds to `127.0.0.1` inside the VM — you can open it only from an environment that can reach the VM's own localhost. On a phone that usually isn't possible, which is exactly why the Space way above exists. Full manual walkthrough: **[the tutorial](docs/TUTORIAL.md)**.
 
 ## What you get
 
@@ -103,10 +115,11 @@ Those are built for servers you administer, and they assume you already have she
 
 ## Status
 
-aditus is at **v0.1.1 — a working skeleton**, not the finished product. The core contract above (real bash, per-session queue, persistent cwd, honest exit codes, process-group stop, dotfiles visible) is implemented and tested. Still to come: per-statement exit codes for pasted blocks, persistent history across restarts, an interactive full-screen mode (for `nano`, `top`, and friends), live sync, and beginner-friendly fix suggestions.
+aditus is at **v0.2.0 — a working skeleton**, not the finished product. The local server implements the core contract above (real bash, per-session queue, persistent cwd, honest exit codes, process-group stop, dotfiles visible), implemented and tested; the Space blueprint in [SPACE.md](SPACE.md) specifies the same contract for the app form. Still to come: per-statement exit codes for pasted blocks, persistent history across restarts in the server form, an interactive full-screen mode (for `nano`, `top`, and friends), live sync, and beginner-friendly fix suggestions.
 
 ## Documentation
 
+- **[Space blueprint](SPACE.md)** — the instructions your Muse follows to build aditus as a Space in your Muse app, acceptance tests included.
 - **[Step-by-step tutorial](docs/TUTORIAL.md)** — install, first commands, sessions, stopping things, updating, uninstalling, troubleshooting.
 - **[Behavioural spec](docs/SPEC.md)** — the full contract aditus is built and measured against.
 

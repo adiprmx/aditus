@@ -9,6 +9,14 @@ should see, and why it works that way.
 > machine is involved, and nothing in this tutorial touches anyone else's
 > computer.
 
+> [!TIP]
+> **There are two ways to use aditus.** This tutorial is the *manual* one:
+> the local server form, installed and run by hand. The easier way for most
+> people is the *Space* form — ask your Muse to build aditus as a Space
+> in your Muse app, following [SPACE.md](../SPACE.md), and skip this
+> tutorial entirely. Come back here if you want the server form, or if you
+> want to understand exactly what the installer does.
+
 ---
 
 ## Step 0 — Before you start
@@ -78,7 +86,10 @@ Open your Muse chat and say:
 > "Install aditus from this repo for me: https://github.com/adiprmx/aditus"
 
 Your Muse can clone the repo, run the installer inside its own VM, and hand
-you the address. Then continue at Step 3.
+you the address. Then continue at Step 3. Or ask for the Space form instead —
+"build it as a Space, following SPACE.md in the repo" — and your Muse will
+stand the terminal up inside your Muse app, where your phone can actually
+open it.
 
 ---
 
