@@ -1,0 +1,4 @@
+node_modules/
+*.log
+.aditus/
+.DS_Store

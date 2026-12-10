@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>aditus — terminal</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0a0c0a; color: #d7e0d5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    border-bottom: 1px solid #223028; flex-wrap: wrap; }
+  header .brand { color: #4ade80; font-weight: 700; }
+  header select, header button { background: #11171b; color: #d7e0d5;
+    border: 1px solid #223028; border-radius: 6px; min-height: 40px;
+    padding: 0 10px; font: inherit; font-size: 14px; }
+  header .cwd { color: #7dd3fc; font-size: 12px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap; flex: 1 1 120px; }
+  #files { display: none; border-bottom: 1px solid #223028; max-height: 40dvh;
+    overflow-y: auto; padding: 6px 10px; font-size: 14px; }
+  #files.open { display: block; }
+  #files .item { padding: 8px 4px; cursor: pointer; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
+  #files .item.dir { color: #7dd3fc; }
+  #files .size { color: #8a9a8e; font-size: 12px; }
+  #scroll { flex: 1; overflow-y: auto; padding: 10px; font-size: 14px;
+    line-height: 1.45; }
+  .entry { margin-bottom: 10px; }
+  .prompt-line { white-space: pre-wrap; word-break: break-all; }
+  .who { color: #4ade80; }
+  .where { color: #7dd3fc; }
+  .cmd { color: #d7e0d5; }
+  .out { white-space: pre-wrap; word-break: break-word; margin: 2px 0 0; font: inherit; }
+  .exit { color: #fbbf24; margin-top: 2px; }
+  .running { color: #8a9a8e; }
+  form { display: flex; gap: 8px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    border-top: 1px solid #223028; align-items: flex-end; }
+  form .sigil { color: #8a9a8e; padding-bottom: 10px; }
+  #cmd { flex: 1; background: #0d1114; color: #d7e0d5; border: 1px solid #223028;
+    border-radius: 6px; padding: 10px; font: inherit; font-size: 16px; resize: none;
+    max-height: 30dvh; }
+  #stop { display: none; background: #3a1518; color: #f87171; border: 1px solid #7f1d1d;
+    border-radius: 6px; min-height: 44px; padding: 0 14px; font: inherit; }
+  #stop.on { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">aditus</span>
+  <select id="sessions" aria-label="Session"></select>
+  <button id="new-session" type="button">+ session</button>
+  <button id="toggle-files" type="button">files</button>
+  <span class="cwd" id="cwd"></span>
+</header>
+<div id="files"></div>
+<main id="scroll" aria-live="polite"></main>
+<form id="form">
+  <span class="sigil">$</span>
+  <textarea id="cmd" rows="1" autocomplete="off" autocapitalize="off"
+    spellcheck="false" placeholder="type a command, Enter to run"></textarea>
+  <button id="stop" type="button">stop</button>
+</form>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const scrollEl = $('scroll'), cmdEl = $('cmd'), sessionsEl = $('sessions'),
+      cwdEl = $('cwd'), stopBtn = $('stop'), filesEl = $('files');
+let info = { user: '', host: '' };
+let currentId = null;
+let running = false;
+
+async function api(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: body ? { 'content-type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return res.json();
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function promptHtml(cwd) {
+  return `<span class="who">${esc(info.user)}@${esc(info.host)}</span>` +
+         `<span class="where">:${esc(cwd)}</span><span>$</span>`;
+}
+
+function addEntry(entry, pending) {
+  const div = document.createElement('div');
+  div.className = 'entry';
+  let html = `<div class="prompt-line">${promptHtml(entry.cwdBefore)} ` +
+             `<span class="cmd">${esc(entry.command)}</span></div>`;
+  if (pending) {
+    html += `<div class="running">running…</div>`;
+  } else {
+    if (entry.output) html += `<pre class="out">${esc(entry.output)}</pre>`;
+    if (entry.exitCode !== 0) {
+      html += `<div class="exit">[exit ${entry.exitCode} · ${(entry.durationMs / 1000).toFixed(1)}s]</div>`;
+    }
+  }
+  div.innerHTML = html;
+  scrollEl.appendChild(div);
+  scrollEl.scrollTop = scrollEl.scrollHeight;
+  return div;
+}
+
+async function loadSessions(selectId) {
+  const list = await api('GET', '/api/sessions');
+  sessionsEl.innerHTML = '';
+  for (const s of list) {
+    const opt = document.createElement('option');
+    opt.value = s.id; opt.textContent = s.name;
+    sessionsEl.appendChild(opt);
+  }
+  currentId = selectId || (list[0] && list[0].id) || null;
+  if (currentId) sessionsEl.value = currentId;
+  const cur = list.find((s) => s.id === currentId);
+  cwdEl.textContent = cur ? cur.cwd : '';
+  return cur;
+}
+
+async function loadHistory() {
+  scrollEl.innerHTML = '';
+  if (!currentId) return;
+  const history = await api('GET', `/api/sessions/${currentId}/history`);
+  for (const entry of history) addEntry(entry, false);
+  scrollEl.scrollTop = scrollEl.scrollHeight;
+}
+
+async function refreshFiles() {
+  if (!currentId || !filesEl.classList.contains('open')) return;
+  const data = await api('GET', `/api/sessions/${currentId}/ls`);
+  filesEl.innerHTML = '';
+  if (data.error) {
+    filesEl.innerHTML = `<div class="item">${esc(data.error)}</div>`;
+    return;
+  }
+  if (!data.items.length) {
+    filesEl.innerHTML = `<div class="item">(empty)</div>`;
+    return;
+  }
+  for (const item of data.items) {
+    const div = document.createElement('div');
+    div.className = 'item' + (item.dir ? ' dir' : '');
+    const full = data.path.replace(/\/$/, '') + '/' + item.name;
+    div.textContent = item.name + (item.dir ? '/' : '') +
+      (item.size != null ? `  (${item.size} B)` : '');
+    div.addEventListener('click', () => {
+      if (item.dir) {
+        run(`cd -- ${quote(full)}`);
+      } else {
+        cmdEl.value = `cat -- ${quote(full)}`;
+        cmdEl.focus();
+      }
+    });
+    filesEl.appendChild(div);
+  }
+}
+
+function quote(s) { return `'${String(s).replace(/'/g, `'\\''`)}'`; }
+
+async function run(command) {
+  if (!currentId || running || !command.trim()) return;
+  running = true;
+  stopBtn.classList.add('on');
+  const before = (await api('GET', '/api/sessions')).find((s) => s.id === currentId);
+  const pendingEl = addEntry(
+    { command, output: '', exitCode: 0, cwdBefore: before ? before.cwd : '', durationMs: 0 },
+    true,
+  );
+  try {
+    const entry = await api('POST', `/api/sessions/${currentId}/run`, { command });
+    const fresh = document.createElement('div');
+    pendingEl.replaceWith(addEntryInto(fresh, entry));
+  } catch (err) {
+    pendingEl.querySelector('.running').textContent = `aditus: ${err.message}`;
+  } finally {
+    running = false;
+    stopBtn.classList.remove('on');
+    const cur = (await api('GET', '/api/sessions')).find((s) => s.id === currentId);
+    if (cur) cwdEl.textContent = cur.cwd;
+    refreshFiles();
+    cmdEl.focus();
+  }
+}
+
+function addEntryInto(holder, entry) {
+  const div = document.createElement('div');
+  div.className = 'entry';
+  let html = `<div class="prompt-line">${promptHtml(entry.cwdBefore)} ` +
+             `<span class="cmd">${esc(entry.command)}</span></div>`;
+  if (entry.output) html += `<pre class="out">${esc(entry.output)}</pre>`;
+  if (entry.exitCode !== 0) {
+    html += `<div class="exit">[exit ${entry.exitCode} · ${(entry.durationMs / 1000).toFixed(1)}s]</div>`;
+  }
+  div.innerHTML = html;
+  scrollEl.appendChild(div);
+  scrollEl.scrollTop = scrollEl.scrollHeight;
+  return div;
+}
+
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const command = cmdEl.value;
+  cmdEl.value = '';
+  cmdEl.style.height = 'auto';
+  run(command);
+});
+cmdEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    $('form').requestSubmit();
+  }
+});
+cmdEl.addEventListener('input', () => {
+  cmdEl.style.height = 'auto';
+  cmdEl.style.height = Math.min(cmdEl.scrollHeight, 200) + 'px';
+});
+stopBtn.addEventListener('click', async () => {
+  if (currentId) await api('POST', `/api/sessions/${currentId}/stop`);
+});
+sessionsEl.addEventListener('change', async () => {
+  currentId = sessionsEl.value;
+  await loadSessions(currentId);
+  await loadHistory();
+  refreshFiles();
+});
+$('new-session').addEventListener('click', async () => {
+  const s = await api('POST', '/api/sessions', {});
+  await loadSessions(s.id);
+  await loadHistory();
+  refreshFiles();
+});
+$('toggle-files').addEventListener('click', () => {
+  filesEl.classList.toggle('open');
+  refreshFiles();
+});
+scrollEl.addEventListener('click', () => cmdEl.focus());
+
+(async () => {
+  info = await api('GET', '/api/info');
+  await loadSessions();
+  await loadHistory();
+  cmdEl.focus();
+})();
+</script>
+</body>
+</html>
